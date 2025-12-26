@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bullet Heaven Survivor</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Main Menu -->
+    <div id="mainMenu" class="screen">
+        <div class="menu-content">
+            <h1 class="game-title">BULLET HEAVEN</h1>
+            <p class="subtitle">Survive the endless waves</p>
+            <button class="btn btn--primary btn--lg" id="startButton">Start Game</button>
+            
+            <div class="leaderboard-section">
+                <h3 class="leaderboard-title">Top Survivors</h3>
+                <table class="leaderboard-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Name</th>
+                            <th>Time</th>
+                            <th>Stats</th>
+                        </tr>
+                    </thead>
+                    <tbody id="mainMenuLeaderboardBody">
+                        <tr><td colspan="4" style="text-align: center; color: var(--color-text-secondary); padding: 20px;">No runs yet. Start playing to set records!</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="instructions">
+                <p><strong>Controls:</strong> WASD to move</p>
+                <p>Weapons fire automatically at enemies</p>
+                <p>Collect XP to level up and choose upgrades</p>
+            </div>
+            
+            <div class="credits">
+                <p>Made by Nyx Labs v1.0</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Game Canvas -->
+    <div id="gameContainer" class="hidden">
+        <canvas id="gameCanvas"></canvas>
+        
+        <!-- HUD -->
+        <div id="hud">
+            <!-- Top Left: HP Bar -->
+            <div class="hud-section top-left">
+                <div class="stat-label">HP</div>
+                <div class="hp-bar-container">
+                    <div id="hpBar" class="hp-bar"></div>
+                </div>
+                <div id="hpText" class="stat-value">100 / 100</div>
+            </div>
+
+            <!-- Top Center: XP Bar & Level -->
+            <div class="hud-section top-center">
+                <div class="level-display" id="levelDisplay">Level 1</div>
+                <div class="xp-bar-container">
+                    <div id="xpBar" class="xp-bar"></div>
+                </div>
+                <div id="xpText" class="stat-value">0 / 10</div>
+            </div>
+
+            <!-- Top Right: Timer -->
+            <div class="hud-section top-right">
+                <div class="stat-label">Time</div>
+                <div id="timer" class="timer">00:00</div>
+            </div>
+
+            <!-- Boss HP Bar (hidden initially) -->
+            <div id="bossHPContainer" class="boss-hp-container hidden">
+                <div class="boss-label">BOSS</div>
+                <div class="boss-hp-bar-container">
+                    <div id="bossHPBar" class="boss-hp-bar"></div>
+                </div>
+                <div id="bossHPText" class="boss-hp-text">500 / 500</div>
+            </div>
+
+            <!-- Pause Button -->
+            <button id="pauseButton" class="pause-button">⏸️ Pause</button>
+            
+            <!-- Bottom Left: Stats -->
+            <div class="hud-section bottom-left">
+                <div class="stat-item">
+                    <span class="stat-icon">⚔️</span>
+                    <span id="damageBonus">+0%</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-icon">⚡</span>
+                    <span id="speedBonus">+0%</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-icon">🔫</span>
+                    <span id="weaponCount">1</span>
+                </div>
+            </div>
+
+            <!-- Wave Notification -->
+            <div id="waveNotification" class="wave-notification hidden">
+                <div class="wave-text">WAVE 1</div>
+            </div>
+
+            <!-- Boss Notification -->
+            <div id="bossNotification" class="boss-notification hidden">
+                <div class="boss-appear-text">BOSS APPEARS!</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Level Up Screen -->
+    <div id="levelUpScreen" class="screen overlay hidden">
+        <div class="levelup-content">
+            <h2 class="levelup-title">LEVEL UP!</h2>
+            <p class="levelup-subtitle">Choose an upgrade</p>
+            <div id="upgradeCards" class="upgrade-cards">
+                <!-- Cards will be generated dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Game Over Screen -->
+    <div id="gameOverScreen" class="screen overlay hidden">
+        <div class="gameover-content">
+            <h2 class="gameover-title">GAME OVER</h2>
+            
+            <div class="name-input-section">
+                <label for="playerNameInput" class="name-label">Enter Your Name:</label>
+                <input type="text" id="playerNameInput" class="name-input" placeholder="Enter your name..." maxlength="20">
+                <button class="btn btn--primary" id="submitScoreButton" style="margin-top: 16px;">Submit Score</button>
+                <p id="submitMessage" class="submit-message hidden">Score submitted!</p>
+            </div>
+            
+            <div class="stats-display">
+                <div class="stat-row">
+                    <span class="stat-name">Time Survived:</span>
+                    <span id="finalTime" class="stat-final">00:00</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-name">Level Reached:</span>
+                    <span id="finalLevel" class="stat-final">1</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-name">Enemies Killed:</span>
+                    <span id="finalKills" class="stat-final">0</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-name">Damage Dealt:</span>
+                    <span id="finalDamage" class="stat-final">0</span>
+                </div>
+            </div>
+            
+            <div class="leaderboard-section">
+                <h3 class="leaderboard-title">Leaderboard</h3>
+                <table class="leaderboard-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Name</th>
+                            <th>Time</th>
+                            <th>Lvl</th>
+                            <th>Kills</th>
+                            <th>Boss</th>
+                        </tr>
+                    </thead>
+                    <tbody id="gameOverLeaderboardBody">
+                        <tr><td colspan="6" style="text-align: center; color: var(--color-text-secondary); padding: 20px;">No entries yet</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="button-group">
+                <button class="btn btn--primary btn--lg" id="restartButton">Play Again</button>
+                <button class="btn btn--secondary btn--lg" id="mainMenuButton">Main Menu</button>
+            </div>
+            
+            <div class="credits">
+                <p>Made by Nyx Labs v1.0</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Victory Screen -->
+    <div id="victoryScreen" class="screen overlay hidden">
+        <div class="victory-content">
+            <h2 class="victory-title">VICTORY!</h2>
+            <p class="victory-subtitle">You survived the chaos!</p>
+            <div class="stats-display">
+                <div class="stat-row">
+                    <span class="stat-name">Time Survived:</span>
+                    <span id="victoryTime" class="stat-final">05:00</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-name">Level Reached:</span>
+                    <span id="victoryLevel" class="stat-final">1</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-name">Enemies Killed:</span>
+                    <span id="victoryKills" class="stat-final">0</span>
+                </div>
+            </div>
+            <div class="button-group">
+                <button class="btn btn--primary btn--lg" id="victoryRestartButton">Play Again</button>
+                <button class="btn btn--secondary btn--lg" id="victoryMainMenuButton">Main Menu</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
